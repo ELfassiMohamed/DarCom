@@ -1,0 +1,84 @@
+Implementation Summary
+Phase 0: Dependencies & Configuration Fixes
+Added jersey-media-multipart dependency to pom.xml (line 102-105)
+
+Updated Listing.java — changed @PositiveOrZero to @Positive for pricePerNight field
+
+Updated ErrorCode.java — added new error codes:
+
+LISTING_NOT_FOUND
+
+NOT_OWNER
+
+EMAIL_NOT_VERIFIED
+
+CANNOT_DELETE_WITH_ACTIVE_BOOKINGS
+
+INVALID_FILE_TYPE
+
+FILE_TOO_LARGE
+
+Updated AppConfig.java — added uploadDir property with getter
+
+Phase 1: DTO Layer (com.backend.dto.listing)
+Created 6 DTO records:
+
+CreateListingRequest.java — validation annotations for title, description, city, address, pricePerNight, currency, mealsIncluded, activities
+
+UpdateListingRequest.java — same structure as CreateListingRequest
+
+HostSummaryDto.java — id and fullName fields
+
+PhotoDto.java — id, url, sortOrder fields
+
+ListingSummaryDto.java — id, title, city, pricePerNight, currency, mainPhotoUrl, hostName
+
+ListingDetailDto.java — full listing details including host, photos, status, timestamps
+
+Phase 2: Repository Layer
+Created ListingRepository.java with:
+
+search() — dynamic queries with predicates for city, minPrice, maxPrice, mealsIncluded
+
+countSearch() — for pagination envelope
+
+findByHost() — host's listings with pagination
+
+countByHost() — for host listing counts
+
+hasActiveBookings() — checks for PENDING/CONFIRMED bookings
+
+Phase 3: Service Layer
+Created two services:
+
+FileStorageService.java — handles photo storage with allowed types (jpg, jpeg, png, webp), 5MB limit, unique filename generation
+
+ListingService.java — business logic for create, listPublic, getById, update, delete, listMine, addPhoto, deletePhoto
+
+Phase 4: JAX-RS Resource Endpoints
+Created ListingResource.java with endpoints:
+
+POST /listings — create listing (HOST role)
+
+GET /listings — public search with filters
+
+GET /listings/mine — host's own listings
+
+GET /listings/{id} — view listing details
+
+PUT /listings/{id} — update listing
+
+DELETE /listings/{id} — soft delete
+
+POST /listings/{id}/photos — upload photo
+
+DELETE /listings/{id}/photos/{photoId} — delete photo
+
+Phase 5: HK2 DI Registration
+Updated ApiApplication.java:
+
+Registered MultiPartFeature.class
+
+Bound FileStorageService.class and ListingService.class as singletons
+
+All code compiles successfully with mvn compile.
