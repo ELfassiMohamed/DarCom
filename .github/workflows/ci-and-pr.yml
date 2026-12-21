@@ -45,7 +45,7 @@ jobs:
             --exclude node_modules --exclude dist
 
       # ---------- Node / JS / TS projects ----------
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: hashFiles('package.json') != ''
         with:
           node-version: 20
